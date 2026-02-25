@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Sanglier – Audioguide</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@400;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dark:       #1a1208;
+    --deep:       #120d05;
+    --brown1:     #4a2c10;
+    --brown2:     #7a4820;
+    --brown3:     #a86030;
+    --brown-lt:   #d4956a;
+    --mud:        #5c3d1e;
+    --tan:        #c8a96e;
+    --bark:       #3d2208;
+    --cream:      #f5e8d0;
+    --shadow:     rgba(20,10,0,0.55);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: radial-gradient(ellipse at top, #2a1a08 0%, #150e04 50%, #0d0800 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    color: var(--cream);
+  }
+
+  /* ── FALLEN LEAVES BACKGROUND ── */
+  .bg-leaves {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .leaf {
+    position: absolute;
+    opacity: 0.08;
+    animation: leafSway ease-in-out infinite;
+  }
+  .leaf svg { fill: #8b5a2b; }
+
+  .leaf:nth-child(1)  { top:5%;   left:-2%;  width:220px; animation-duration:7s;  animation-delay:0s; }
+  .leaf:nth-child(2)  { top:12%;  right:-3%; width:180px; animation-duration:9s;  animation-delay:1s; transform:scaleX(-1); }
+  .leaf:nth-child(3)  { top:35%;  left:-4%;  width:260px; animation-duration:8s;  animation-delay:2s; }
+  .leaf:nth-child(4)  { top:55%;  right:-5%; width:300px; animation-duration:10s; animation-delay:0.5s; transform:scaleX(-1); }
+  .leaf:nth-child(5)  { top:75%;  left:-3%;  width:200px; animation-duration:6s;  animation-delay:3s; }
+  .leaf:nth-child(6)  { bottom:5%;right:-2%; width:240px; animation-duration:11s; animation-delay:1.5s; transform:scaleX(-1); }
+
+  @keyframes leafSway {
+    0%,100% { transform: rotate(-5deg); }
+    50%      { transform: rotate(5deg); }
+  }
+
+  /* ── DUST MOTES (replaces fireflies) ── */
+  .firefly {
+    position: fixed;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: #e8c080;
+    box-shadow: 0 0 8px 3px rgba(220,170,80,0.5);
+    pointer-events: none;
+    z-index: 1;
+    animation: flyFloat linear infinite;
+  }
+  .firefly:nth-child(1)  { left:10%; top:20%; animation-duration:18s; animation-delay:0s;  }
+  .firefly:nth-child(2)  { left:30%; top:60%; animation-duration:22s; animation-delay:3s;  }
+  .firefly:nth-child(3)  { left:55%; top:15%; animation-duration:16s; animation-delay:6s;  }
+  .firefly:nth-child(4)  { left:75%; top:45%; animation-duration:20s; animation-delay:1s;  }
+  .firefly:nth-child(5)  { left:88%; top:70%; animation-duration:14s; animation-delay:4s;  }
+  .firefly:nth-child(6)  { left:20%; top:80%; animation-duration:25s; animation-delay:8s;  }
+  @keyframes flyFloat {
+    0%   { transform: translate(0,0);        opacity:0; }
+    10%  { opacity:1; }
+    50%  { transform: translate(60px,-80px); opacity:0.7; }
+    90%  { opacity:1; }
+    100% { transform: translate(-40px,40px); opacity:0; }
+  }
+
+  /* ── TOP BARK BAR ── */
+  .vine-bar {
+    position: fixed;
+    top:0; left:0; right:0;
+    height: 8px;
+    background: repeating-linear-gradient(90deg,
+      #4a2c10 0px, #7a4820 40px, #4a2c10 80px);
+    z-index: 10;
+  }
+  .vine-hang {
+    position: fixed;
+    top:0; z-index:9;
+    display:flex; gap:0;
+    pointer-events:none;
+  }
+  .vine-strand {
+    width: 3px;
+    background: linear-gradient(to bottom, #7a4820, transparent);
+    border-radius: 0 0 2px 2px;
+    animation: vineSwing ease-in-out infinite;
+    transform-origin: top center;
+  }
+  @keyframes vineSwing {
+    0%,100% { transform: rotate(-3deg); }
+    50%      { transform: rotate(3deg); }
+  }
+
+  /* ── LAYOUT ── */
+  .wrapper {
+    position: relative;
+    z-index: 2;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 70px 24px 100px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    margin-bottom: 60px;
+  }
+  .gorilla-icon {
+    font-size: 80px;
+    display: block;
+    margin-bottom: 12px;
+    animation: boarCharge 3s ease-in-out infinite;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.7));
+  }
+  @keyframes boarCharge {
+    0%,100% { transform: translateX(0) rotate(-2deg); }
+    30%      { transform: translateX(-6px) rotate(-4deg); }
+    70%      { transform: translateX(6px) rotate(2deg); }
+  }
+
+  h1 {
+    font-family: 'Cabin Sketch', cursive;
+    font-size: clamp(2rem, 6vw, 3.6rem);
+    font-weight: 700;
+    color: var(--cream);
+    text-shadow:
+      0 0 40px rgba(168,96,48,0.5),
+      3px 3px 0 rgba(0,0,0,0.6);
+    line-height: 1.1;
+    letter-spacing: 1px;
+  }
+
+  .subtitle {
+    margin-top: 12px;
+    font-size: 0.95rem;
+    color: var(--brown-lt);
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    opacity: 0.85;
+  }
+
+  /* ── CARDS ── */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 28px;
+  }
+
+  .card {
+    background: linear-gradient(145deg, rgba(50,28,10,0.93), rgba(25,14,5,0.96));
+    border-radius: 24px;
+    padding: 36px 28px 32px;
+    border: 2px solid rgba(122,72,32,0.38);
+    box-shadow:
+      0 12px 40px rgba(0,0,0,0.6),
+      inset 0 1px 0 rgba(212,149,106,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    opacity: 0.07;
+    transition: transform 0.4s ease, opacity 0.3s ease;
+  }
+  .card-1::before { background: var(--brown3); }
+  .card-2::before { background: var(--tan); }
+  .card-3::before { background: var(--brown-lt); }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 0 0 24px 24px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .card-1::after { background: linear-gradient(90deg, var(--brown2), var(--brown3)); }
+  .card-2::after { background: linear-gradient(90deg, var(--tan), var(--bark)); }
+  .card-3::after { background: linear-gradient(90deg, var(--brown-lt), var(--brown3)); }
+
+  .card:hover {
+    transform: translateY(-7px) scale(1.01);
+    border-color: rgba(168,96,48,0.65);
+    box-shadow:
+      0 20px 56px rgba(0,0,0,0.65),
+      0 0 30px rgba(122,72,32,0.2),
+      inset 0 1px 0 rgba(212,149,106,0.15);
+  }
+  .card:hover::before { transform: scale(1.8); opacity: 0.11; }
+  .card:hover::after  { opacity: 1; }
+
+  .card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Cabin Sketch', cursive;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 24px;
+    line-height: 1.3;
+  }
+  .card-1 .card-badge { color: var(--brown-lt); }
+  .card-2 .card-badge { color: var(--tan); }
+  .card-3 .card-badge { color: #ddb87a; }
+
+  .chapter-icon { font-size: 1.4rem; }
+
+  /* ── PLAYER ── */
+  .player {
+    background: rgba(0,0,0,0.35);
+    border-radius: 18px;
+    padding: 20px 18px 18px;
+    border: 1px solid rgba(122,72,32,0.22);
+  }
+
+  .play-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 0;
+  }
+
+  .play-btn {
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    position: relative;
+    outline: none;
+  }
+  .card-1 .play-btn {
+    background: linear-gradient(135deg, #6b3a18, #a86030);
+    box-shadow: 0 4px 16px rgba(100,50,20,0.55);
+  }
+  .card-2 .play-btn {
+    background: linear-gradient(135deg, #a07840, #c8a96e);
+    box-shadow: 0 4px 16px rgba(140,100,50,0.5);
+  }
+  .card-3 .play-btn {
+    background: linear-gradient(135deg, #a86030, #d4956a);
+    box-shadow: 0 4px 16px rgba(168,96,48,0.5);
+  }
+  .play-btn:hover  { transform: scale(1.12); filter: brightness(1.15); }
+  .play-btn:active { transform: scale(0.95); }
+  .play-btn svg { width: 22px; height: 22px; fill: #fff; }
+
+  .time-block { flex: 1; }
+
+  .progress-wrap {
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 99px;
+    cursor: pointer;
+    margin-bottom: 7px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.2s linear;
+  }
+  .card-1 .progress-bar { background: linear-gradient(90deg, #6b3a18, #d4956a); }
+  .card-2 .progress-bar { background: linear-gradient(90deg, #7a5230, #c8a96e); }
+  .card-3 .progress-bar { background: linear-gradient(90deg, #a86030, #ddb87a); }
+
+  .time-text {
+    font-size: 0.72rem;
+    color: rgba(220,180,140,0.5);
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    margin-top: 64px;
+    font-size: 0.8rem;
+    color: rgba(212,149,106,0.4);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .wrapper { padding: 50px 16px 80px; }
+    .cards   { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Bark top bar -->
+<div class="vine-bar"></div>
+
+<!-- Animated background leaves (autumn tones) -->
+<div class="bg-leaves">
+  <div class="leaf">
+    <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+      <path d="M100 280 C20 200 0 100 100 10 C200 100 180 200 100 280Z"/>
+    </svg>
+  </div>
+  <div class="leaf">
+    <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+      <path d="M100 280 C20 200 0 100 100 10 C200 100 180 200 100 280Z"/>
+    </svg>
+  </div>
+  <div class="leaf">
+    <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+      <path d="M100 280 C20 200 0 100 100 10 C200 100 180 200 100 280Z"/>
+    </svg>
+  </div>
+  <div class="leaf">
+    <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+      <path d="M100 280 C20 200 0 100 100 10 C200 100 180 200 100 280Z"/>
+    </svg>
+  </div>
+  <div class="leaf">
+    <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+      <path d="M100 280 C20 200 0 100 100 10 C200 100 180 200 100 280Z"/>
+    </svg>
+  </div>
+  <div class="leaf">
+    <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+      <path d="M100 280 C20 200 0 100 100 10 C200 100 180 200 100 280Z"/>
+    </svg>
+  </div>
+</div>
+
+<!-- Dust motes -->
+<div class="firefly"></div>
+<div class="firefly"></div>
+<div class="firefly"></div>
+<div class="firefly"></div>
+<div class="firefly"></div>
+<div class="firefly"></div>
+
+<div class="wrapper">
+  <header>
+    <span class="gorilla-icon">🐗</span>
+    <h1>Le Sanglier – Audioguide</h1>
+    <p class="subtitle">🍂 Plonge dans la forêt des sangliers 🍂</p>
+  </header>
+
+  <div class="cards">
+
+    <!-- CARD 1 -->
+    <div class="card card-1">
+      <div class="card-badge">
+        <span class="chapter-icon">🌰</span>
+        Données de base et habitat
+      </div>
+      <div class="player">
+        <div class="play-row">
+          <button class="play-btn" id="btn-1" onclick="togglePlay(1)" aria-label="Lecture / Pause">
+            <svg id="icon-1" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <div class="time-block">
+            <div class="progress-wrap" id="prog-wrap-1" onclick="seek(event, 1)">
+              <div class="progress-bar" id="prog-1"></div>
+            </div>
+            <div class="time-text">
+              <span id="cur-1">0:00</span>
+              <span id="dur-1">0:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <audio id="audio-1" src="1.mp3" preload="metadata"></audio>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="card card-2">
+      <div class="card-badge">
+        <span class="chapter-icon">🍄</span>
+        Alimentation
+      </div>
+      <div class="player">
+        <div class="play-row">
+          <button class="play-btn" id="btn-2" onclick="togglePlay(2)" aria-label="Lecture / Pause">
+            <svg id="icon-2" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <div class="time-block">
+            <div class="progress-wrap" id="prog-wrap-2" onclick="seek(event, 2)">
+              <div class="progress-bar" id="prog-2"></div>
+            </div>
+            <div class="time-text">
+              <span id="cur-2">0:00</span>
+              <span id="dur-2">0:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <audio id="audio-2" src="2.mp3" preload="metadata"></audio>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="card card-3">
+      <div class="card-badge">
+        <span class="chapter-icon">⚖️</span>
+        Aspects positifs et négatifs
+      </div>
+      <div class="player">
+        <div class="play-row">
+          <button class="play-btn" id="btn-3" onclick="togglePlay(3)" aria-label="Lecture / Pause">
+            <svg id="icon-3" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <div class="time-block">
+            <div class="progress-wrap" id="prog-wrap-3" onclick="seek(event, 3)">
+              <div class="progress-bar" id="prog-3"></div>
+            </div>
+            <div class="time-text">
+              <span id="cur-3">0:00</span>
+              <span id="dur-3">0:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <audio id="audio-3" src="3.mp3" preload="metadata"></audio>
+    </div>
+
+  </div>
+
+  <footer>Projet scolaire – Exposition sur les animaux</footer>
+</div>
+
+<script>
+  const PAUSE_PATH = 'M6 19h4V5H6v14zm8-14v14h4V5h-4z';
+  const PLAY_PATH  = 'M8 5v14l11-7z';
+
+  function fmt(s) {
+    if (isNaN(s) || !isFinite(s)) return '0:00';
+    const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    return m + ':' + String(sec).padStart(2,'0');
+  }
+
+  function togglePlay(n) {
+    const audio = document.getElementById('audio-' + n);
+    [1,2,3].forEach(i => {
+      if (i !== n) {
+        const a = document.getElementById('audio-' + i);
+        if (!a.paused) { a.pause(); updateIcon(i, false); }
+      }
+    });
+    if (audio.paused) { audio.play(); updateIcon(n, true); }
+    else              { audio.pause(); updateIcon(n, false); }
+  }
+
+  function updateIcon(n, playing) {
+    document.getElementById('icon-' + n).querySelector('path').setAttribute('d', playing ? PAUSE_PATH : PLAY_PATH);
+  }
+
+  function seek(e, n) {
+    const audio = document.getElementById('audio-' + n);
+    const wrap  = document.getElementById('prog-wrap-' + n);
+    const ratio = e.offsetX / wrap.offsetWidth;
+    if (audio.duration) audio.currentTime = ratio * audio.duration;
+  }
+
+  [1,2,3].forEach(n => {
+    const audio = document.getElementById('audio-' + n);
+    audio.addEventListener('timeupdate', () => {
+      if (!audio.duration) return;
+      const pct = (audio.currentTime / audio.duration) * 100;
+      document.getElementById('prog-' + n).style.width = pct + '%';
+      document.getElementById('cur-' + n).textContent  = fmt(audio.currentTime);
+    });
+    audio.addEventListener('loadedmetadata', () => {
+      document.getElementById('dur-' + n).textContent = fmt(audio.duration);
+    });
+    audio.addEventListener('ended', () => updateIcon(n, false));
+  });
+</script>
+</body>
+</html>
